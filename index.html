@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Pyramid</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Word Pyramid</h1>
+      <div id="hints-display">Hints: <span id="hints-count">3</span></div>
+    </header>
+
+    <div id="loading">Loading words…</div>
+
+    <main id="game" style="display:none">
+      <div id="left-panel">
+        <div id="word-rows"></div>
+      </div>
+      <div id="right-panel">
+        <div id="tile-panel"></div>
+        <div id="controls">
+          <button id="hint-btn">HINT (3)</button>
+          <button id="clear-btn">CLEAR</button>
+        </div>
+        <div id="message"></div>
+      </div>
+    </main>
+
+    <div id="win-screen" style="display:none">
+      <h2>You Won!</h2>
+      <p class="win-sub">Complete pyramid:</p>
+      <div id="win-chain"></div>
+      <button id="play-again-btn">Play Again</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

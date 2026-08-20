@@ -1,0 +1,349 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #f2f2f2;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+#app {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #111;
+}
+
+#hints-display {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #555;
+  background: #fff;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid #ddd;
+}
+
+#loading {
+  text-align: center;
+  font-size: 1.1rem;
+  color: #777;
+  padding: 60px 0;
+}
+
+/* ── Main layout ── */
+#game {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 28px;
+  align-items: start;
+}
+
+/* ── Word rows ── */
+#word-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: center;
+}
+
+.word-row {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+}
+
+.letter-box {
+  width: 46px;
+  height: 46px;
+  border: 2px solid #ccc;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: default;
+  transition: border-color 0.15s, background 0.2s, color 0.2s;
+  user-select: none;
+  color: #222;
+}
+
+.word-row.active .letter-box.empty {
+  border-color: #999;
+  background: #fff;
+}
+
+.letter-box.filled {
+  border-color: #444;
+  background: #fff;
+  cursor: pointer;
+}
+
+.letter-box.filled:hover {
+  border-color: #111;
+  background: #f8f8f8;
+}
+
+.letter-box.filled-complete {
+  background: #538d4e;
+  border-color: #538d4e;
+  color: #fff;
+}
+
+.letter-box.revealed {
+  background: #4a90e2;
+  border-color: #4a90e2;
+  color: #fff;
+  cursor: default;
+}
+
+.letter-box.dim {
+  opacity: 0.25;
+}
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-7px); }
+  40%      { transform: translateX(7px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+.shake { animation: shake 0.4s ease; }
+
+@keyframes flip-correct {
+  0%   { transform: scaleY(1);    background: #fff;    border-color: #444; color: #222; }
+  40%  { transform: scaleY(0.08); background: #fff;    border-color: #444; color: #222; }
+  60%  { transform: scaleY(0.08); background: #538d4e; border-color: #538d4e; color: #fff; }
+  100% { transform: scaleY(1);    background: #538d4e; border-color: #538d4e; color: #fff; }
+}
+
+.letter-box.flip-correct {
+  animation: flip-correct 0.5s ease forwards;
+}
+
+@keyframes pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.pop { animation: pop 0.25s ease; }
+
+/* ── Right panel ── */
+#right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: stretch;
+}
+
+#tile-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tile-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+}
+
+.locked-section {
+  padding-bottom: 8px;
+  border-bottom: 2px solid #ddd;
+}
+
+.tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.2s;
+  user-select: none;
+  text-transform: uppercase;
+}
+
+.tile:active:not(.placed) { transform: scale(0.92); }
+.tile:hover:not(.placed)  { transform: scale(1.08); }
+
+.tile.locked {
+  background: #4a90e2;
+  color: #fff;
+}
+
+.tile.new {
+  background: #dedede;
+  color: #222;
+}
+
+.tile.placed {
+  opacity: 0.28;
+  cursor: default;
+  pointer-events: none;
+  transform: none;
+}
+
+/* ── Controls ── */
+#controls {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+button {
+  padding: 10px 0;
+  border: none;
+  border-radius: 9px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: filter 0.15s, opacity 0.15s;
+}
+
+button:hover:not(:disabled) { filter: brightness(0.92); }
+
+#hint-btn   { background: #f5a623; color: #fff; }
+#clear-btn  { background: #ddd;    color: #555; }
+#submit-btn { background: #538d4e; color: #fff; }
+
+#hint-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ── Message ── */
+#message {
+  min-height: 22px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+#message.error   { color: #d93025; }
+#message.success { color: #2d7a27; }
+
+/* ── Win screen ── */
+#win-screen {
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 40px 32px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.12);
+  text-align: center;
+}
+
+#win-screen h2 {
+  font-size: 2.2rem;
+  color: #538d4e;
+  font-weight: 800;
+}
+
+.win-sub {
+  color: #777;
+  font-size: 0.95rem;
+}
+
+#win-chain {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+}
+
+.win-word {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #111;
+  background: #f0f8f0;
+  padding: 8px 20px;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 300px;
+}
+
+#play-again-btn {
+  background: #4a90e2;
+  color: #fff;
+  padding: 12px 28px;
+  font-size: 0.95rem;
+  border-radius: 10px;
+  margin-top: 4px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 520px) {
+  #game {
+    grid-template-columns: 1fr;
+  }
+
+  #right-panel {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  #tile-panel {
+    order: 1;
+  }
+
+  #controls {
+    order: 2;
+    flex-direction: row;
+  }
+
+  #message {
+    order: 3;
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .letter-box {
+    width: 38px;
+    height: 38px;
+    font-size: 1.05rem;
+  }
+
+  .tile {
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+  }
+}
