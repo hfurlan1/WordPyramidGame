@@ -52,7 +52,7 @@ async function loadWords() {
   const text = await res.text();
   const words = text.split('\n')
     .map(w => w.trim().toLowerCase())
-    .filter(w => /^[a-z]{3,8}$/.test(w));
+    .filter(w => /^[a-z]{3,8}$/.test(w) && new Set(w).size === w.length);
 
   for (const word of words) {
     const len = word.length;
