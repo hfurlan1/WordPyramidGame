@@ -1,0 +1,32 @@
+name: Word Pyramid checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the game
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check JavaScript syntax
+        run: deno check game.js
+
+      - name: Verify the game bundle
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          required = ("index.html", "game.js", "style.css", "engwords.txt")
+          missing = [name for name in required if not Path(name).is_file()]
+          if missing:
+              raise SystemExit(f"Missing required game files: {', '.join(missing)}")
+          print("Verified required game files:", ", ".join(required))
+          PY
