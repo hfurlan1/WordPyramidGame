@@ -15,6 +15,38 @@ const state = {
   levelComplete: false,
   gameWon: false,
 };
+const SAVE_KEY = 'word-pyramid-progress-v1';
+
+function saveProgress() {
+  if (!state.chain.length || state.gameWon) return;
+  localStorage.setItem(SAVE_KEY, JSON.stringify({
+    chain: state.chain, level: state.level, tiles: state.tiles,
+    slots: state.slots, hintsLeft: state.hintsLeft, levelHints: state.levelHints,
+    revealedSlots: [...state.revealedSlots], levelComplete: state.levelComplete,
+  }));
+}
+
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!saved || !Array.isArray(saved.chain) || saved.chain.length !== 6) return false;
+    Object.assign(state, saved, { revealedSlots: new Set(saved.revealedSlots || []) });
+    return true;
+  } catch (_) {
+    localStorage.removeItem(SAVE_KEY);
+    return false;
+  }
+}
+
+function resetProgress() {
+  localStorage.removeItem(SAVE_KEY);
+  document.getElementById('win-screen').style.display = 'none';
+  document.getElementById('game').style.display = 'grid';
+  resetState();
+  const chain = findChain();
+  if (!chain) { alert('No chain found — please reload.'); return; }
+  state.chain = chain; setupLevel(0); clearMsg(); render(); saveProgress();
+}
 
 // ── Utilities ─────────────────────────────────────────────────────────────────
 function shuffle(arr) {
@@ -145,6 +177,7 @@ function setupLevel(level) {
       state.tiles.push({ id: id++, letter, type: 'new', placed: false, removed: false });
     }
   }
+  saveProgress();
 }
 
 // ── Tile / slot actions ────────────────────────────────────────────────────────
@@ -158,6 +191,7 @@ function placeTile(tileId) {
 
   state.slots[emptyIdx] = tileId;
   tile.placed = true;
+  saveProgress();
   render();
 
   if (state.slots.every(s => s !== null)) {
@@ -173,6 +207,7 @@ function unplaceSlot(slotIdx) {
   if (tile) tile.placed = false;
   state.slots[slotIdx] = null;
   clearMsg();
+  saveProgress();
   render();
 }
 
@@ -187,6 +222,7 @@ function clearAll() {
     }
   }
   clearMsg();
+  saveProgress();
   render();
 }
 
@@ -233,6 +269,7 @@ function handleCorrect() {
     setupLevel(state.level + 1);
     clearMsg();
     render();
+    saveProgress();
   }
 }
 
@@ -252,6 +289,7 @@ function useHint() {
   }
 
   render();
+  saveProgress();
 }
 
 function removeDistractor() {
@@ -471,6 +509,7 @@ function resetState() {
 
 document.getElementById('clear-btn').addEventListener('click', clearAll);
 document.getElementById('hint-btn').addEventListener('click', useHint);
+document.getElementById('reset-btn').addEventListener('click', resetProgress);
 document.getElementById('play-again-btn').addEventListener('click', () => {
   document.getElementById('win-screen').style.display = 'none';
   document.getElementById('game').style.display = 'grid';
@@ -492,7 +531,7 @@ async function init() {
       return;
     }
     state.chain = chain;
-    setupLevel(0);
+    if (!loadProgress()) setupLevel(0);
     document.getElementById('loading').style.display = 'none';
     document.getElementById('game').style.display = 'grid';
     render();
