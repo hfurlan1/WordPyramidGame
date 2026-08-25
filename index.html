@@ -12,6 +12,12 @@
       <h1>Word Pyramid</h1>
       <div id="hints-display">Hints: <span id="hints-count">3</span></div>
     </header>
+    <details id="how-to-play">
+      <summary>How to Play</summary>
+      <p>Build the six-word pyramid from 3 to 8 letters. Each round carries every letter from the previous word and adds one real letter plus three distractors.</p>
+      <p>Click or type letters to fill the row. Click a filled box or press Backspace to remove it. <strong>Hint</strong> removes a distractor, then reveals letters; hints are limited.</p>
+      <p>Your progress is saved in this browser after every move, so you can reload and resume. Use <strong>Reset progress</strong> to start a new pyramid.</p>
+    </details>
 
     <div id="loading">Loading words…</div>
 
@@ -24,6 +30,7 @@
         <div id="controls">
           <button id="hint-btn">HINT (3)</button>
           <button id="clear-btn">CLEAR</button>
+          <button id="reset-btn" type="button">RESET PROGRESS</button>
         </div>
         <div id="message"></div>
       </div>
